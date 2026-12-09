@@ -1,6 +1,6 @@
 # Excel レイヤー早見表
 
-Excel 専用のショートカット（Fキー・Ctrl/Alt 組み合わせ・リボンのキーヒント）とテンキーを
+Excel 専用のショートカット（Fキー・Ctrl/Alt 組み合わせ・リボンのキーヒント）を左右両手に
 1つのレイヤー（L6 = Excel）にまとめたもの。定義は `config/cornix.keymap` の `excel_layer`。
 
 見やすい図: [docs/excel-layer.html](../excel-layer.html)（GitHub Pages: https://autofor.github.io/cornix-oyayubi/excel-layer.html ）
@@ -18,11 +18,11 @@ Excel 専用のショートカット（Fキー・Ctrl/Alt 組み合わせ・リ�
 ## 配置
 
 ```
-左手 = Excel 操作                                   右手 = テンキー
-(空き)  F2編集  F4($)  ↑      前シート  次シート      ÷     7    8     9     −     BSpc
-(空き)  A+Ent   ←      ↓      →         列幅         ×     4    5     6     +     Enter
-Shift*  日付    枠固定 フィルタ 下へコピー Σ合計       =     1    2     3     .     Tab
-Esc/Win 書式    Alt    Ctrl   挿入      削除          Base* 0    (     )     ,     :
+左手                                                右手（H J K L = ← ↓ ↑ →）
+(空き)  F2編集  F4($)  (空き)  前シート  次シート      A1へ   PgDn   PgUp   最後へ   Del   BSpc
+(空き)  A+Ent   (空き) (空き)  (空き)    列幅         ←      ↓      ↑      →        Tab   Enter
+Shift*  日付    枠固定 フィルタ 下へコピー Σ合計       行選択 列選択 元に戻す やり直し 検索  置換
+Esc/Win 書式    Alt    Ctrl   挿入      削除          Base*  =      (      )        ,     :
 ```
 
 `Base*` = タップで Base に戻る / 押している間だけ普通の文字入力
@@ -30,10 +30,11 @@ Esc/Win 書式    Alt    Ctrl   挿入      削除          Base* 0    (     )  
 ## 数式の入れ方（例: `=VLOOKUP(A2,B:D,2,0)`）
 
 - 右親指の同じキーを押しながら、もう一方を打つ
-  - Excel に固定して打つ: 数字・`( ) , :` はそのまま、関数名やセル番地の文字だけ右親指キーを押しながら
-  - Base のまま打つ: 文字はそのまま、数字・`( ) , :` だけ右親指キーを押しながら
-- `=VLO` まで打って **Tab**（右手3段目の右端）で、Excel が `VLOOKUP(` まで補完する
-- 数式の編集中に矢印キー（左手）でセル参照を選べる。**F4** で `$` の付け外し
+  - Base のまま打つ（おすすめ）: 文字はそのまま、数字は NumNav、`= ( ) , :` だけ右親指キーを押しながら
+  - Excel に固定して打つ: `= ( ) , :` はそのまま、文字だけ右親指キーを押しながら。
+    数字は Excel レイヤーに無いので、数字が入る数式は Base で打つ
+- `=VLO` まで打って **Tab**（右手2段目、→ の右）で、Excel が `VLOOKUP(` まで補完する
+- 数式の編集中に矢印キー（右手の H J K L）でセル参照を選べる。**F4** で `$` の付け外し
 - 検索の型は `FALSE` の代わりに `0`（完全一致）でよい
 
 ## 一覧
@@ -52,7 +53,12 @@ Esc/Win 書式    Alt    Ctrl   挿入      削除          Base* 0    (     )  
 | Σ合計 | Alt+Shift+-（= Alt+=） | オート SUM |
 | 書式 | Ctrl+1 | セルの書式設定 |
 | 挿入 / 削除 | Ctrl+Shift+;（= Ctrl++） / Ctrl+- | 行・列・セルの挿入 / 削除 |
-| ÷ × − + | テンキーの / * - + | 演算子（NumLock に関係なく動く） |
+| A1へ / 最後へ | Ctrl+Home / Ctrl+End | A1 / データの最後のセルへ |
+| PgDn / PgUp | PgDn / PgUp | 1画面下 / 上へ |
+| Del | Delete | セルの内容を消す |
+| 行選択 / 列選択 | Shift+Space / Ctrl+Space | 行全体 / 列全体を選択（行選択は日本語入力オンだと効かないことがある） |
+| 元に戻す / やり直し | Ctrl+Z / Ctrl+Y | |
+| 検索 / 置換 | Ctrl+F / Ctrl+H | |
 | = | Shift+-（JIS） | 数式の開始 |
 | ( ) | Shift+8 / Shift+9（JIS） | かっこ |
 | , : | , / :（JIS） | 引数の区切り / 範囲の指定 |
@@ -61,7 +67,6 @@ Esc/Win 書式    Alt    Ctrl   挿入      削除          Base* 0    (     )  
 - 矢印は Ctrl（左親指）や Shift（左小指）と同時押しで、端への移動（Ctrl+矢印）や
   範囲選択（Shift+矢印 / Ctrl+Shift+矢印）になる
 - 記号は **Windows の JIS 配列**前提
-- 数字は NumLock の影響を受けないよう通常の数字キーを送る
 - マクロ（列幅・枠固定）はリボンのキーヒントを順に押すだけなので、
   日本語版 Excel でもそのまま動く。IME がオンでも動作する
 

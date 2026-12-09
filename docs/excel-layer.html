@@ -165,7 +165,7 @@
 <body>
 <main>
   <h1>Cornix Excel レイヤー</h1>
-  <p class="lead">左手 = Excel 操作 / 右手 = テンキー。Base の右手最下段・左端をタップで固定、押している間だけでも使えます。<br>
+  <p class="lead">左手・右手とも Excel 操作（右手の H J K L が ← ↓ ↑ →）。数字は NumNav で。Base の右手最下段・左端をタップで固定、押している間だけでも使えます。<br>
     配置は見直し中です。入れたいショートカットは <a href="#catalog">ショートカット候補一覧</a> から選んでください。</p>
 
   <div class="board" id="board"></div>
@@ -175,7 +175,7 @@
     <span><i class="move"></i>移動・選択</span>
     <span><i class="sheet"></i>シート・行列</span>
     <span><i class="macro"></i>マクロ（Alt キーヒント）</span>
-    <span><i class="num"></i>テンキー</span>
+    <span><i class="num"></i>数式の記号</span>
     <span><i class="mod"></i>修飾キー</span>
     <span><i class="layer"></i>レイヤー切替</span>
   </div>
@@ -196,14 +196,14 @@
     <ul>
       <li>やり方は2通り。どちらも右親指の同じキーを押しながら、もう一方を打つ
         <ul>
-          <li><b>Excel に固定して打つ</b>: 数字・<code>( ) , :</code> はそのまま、関数名やセル番地の<b>文字だけ右親指キーを押しながら</b>打つ</li>
-          <li><b>Base のまま打つ</b>: 文字はそのまま、<b>数字・<code>( ) , :</code> だけ右親指キーを押しながら</b>打つ</li>
+          <li><b>Base のまま打つ（おすすめ）</b>: 文字はそのまま、数字は NumNav、<b><code>= ( ) , :</code> だけ右親指キーを押しながら</b>打つ</li>
+          <li><b>Excel に固定して打つ</b>: <code>= ( ) , :</code> はそのまま、関数名やセル番地の<b>文字だけ右親指キーを押しながら</b>打つ。数字は Excel レイヤーに無いので、数字が入る数式は Base で打つ</li>
         </ul>
       </li>
-      <li><code>=VLO</code> まで打って <b>Tab</b>（右手3段目の右端）を押すと、Excel が <code>VLOOKUP(</code> まで補完する</li>
-      <li>数式の編集中に矢印キー（左手）を押すと、セル参照を選べる。<b>F4</b> で <code>$</code> の付け外し</li>
+      <li><code>=VLO</code> まで打って <b>Tab</b>（右手2段目、→ の右）を押すと、Excel が <code>VLOOKUP(</code> まで補完する</li>
+      <li>数式の編集中に矢印キー（右手の H J K L）を押すと、セル参照を選べる。<b>F4</b> で <code>$</code> の付け外し</li>
       <li>検索の型は <code>FALSE</code> の代わりに <code>0</code>（完全一致）でよい</li>
-      <li>記号は Windows の JIS 配列前提（<code>=</code> は Shift+-、<code>+</code> は Shift+;）。数字は NumLock に左右されない</li>
+      <li>記号は Windows の JIS 配列前提（<code>=</code> は Shift+-、<code>+</code> は Shift+;）</li>
     </ul>
   </section>
 
@@ -257,16 +257,16 @@
 <script>
   // [表示, 送るキー, 種類, 説明(一覧に載せるときだけ)]
   const LEFT = [
-    [["空き", "", "mod"], ["F2編集", "F2", "edit", "セルを編集モードにする"], ["F4($)", "F4", "edit", "参照の絶対/相対を切り替え（編集中以外は直前の操作を繰り返し）"], ["↑", "↑", "move"], ["前シート", "Ctrl+PgUp", "sheet", "前のシートへ"], ["次シート", "Ctrl+PgDn", "sheet", "次のシートへ"]],
-    [["空き", "", "mod"], ["A+Ent", "Alt+Enter", "edit", "セル内で改行"], ["←", "←", "move"], ["↓", "↓", "move"], ["→", "→", "move"], ["列幅", "Alt H O I", "macro", "列の幅の自動調整"]],
+    [["空き", "", "mod"], ["F2編集", "F2", "edit", "セルを編集モードにする"], ["F4($)", "F4", "edit", "参照の絶対/相対を切り替え（編集中以外は直前の操作を繰り返し）"], ["空き", "", "mod"], ["前シート", "Ctrl+PgUp", "sheet", "前のシートへ"], ["次シート", "Ctrl+PgDn", "sheet", "次のシートへ"]],
+    [["空き", "", "mod"], ["A+Ent", "Alt+Enter", "edit", "セル内で改行"], ["空き", "", "mod"], ["空き", "", "mod"], ["空き", "", "mod"], ["列幅", "Alt H O I", "macro", "列の幅の自動調整"]],
     [["Shift", "Shift", "mod"], ["日付", "Ctrl+;", "edit", "今日の日付を入力"], ["枠固定", "Alt W F F", "macro", "ウィンドウ枠の固定 / 解除"], ["フィルタ", "Ctrl+Shift+L", "sheet", "フィルターのオン / オフ"], ["下へコピー", "Ctrl+D", "edit", "上のセルを下へコピー"], ["Σ合計", "Alt+=", "edit", "オート SUM（JIS では Alt+Shift+-）"]],
     [["Esc/Win", "2回でWin", "mod"], ["書式", "Ctrl+1", "sheet", "セルの書式設定"], ["Alt", "Alt", "mod"], ["Ctrl", "Ctrl", "mod"], ["挿入", "Ctrl++", "sheet", "行・列・セルの挿入（JIS では Ctrl+Shift+;）"], ["削除", "Ctrl+-", "sheet", "行・列・セルの削除"]],
   ];
   const RIGHT = [
-    [["÷", "/", "num"], ["7", "", "num"], ["8", "", "num"], ["9", "", "num"], ["−", "-", "num"], ["BSpc", "Backspace", "edit"]],
-    [["×", "*", "num"], ["4", "", "num"], ["5", "", "num"], ["6", "", "num"], ["+", "+", "num"], ["Enter", "Enter", "edit"]],
-    [["=", "数式開始", "num", "数式の開始（JIS では Shift+-）"], ["1", "", "num"], ["2", "", "num"], ["3", "", "num"], [".", "", "num"], ["Tab", "Tab", "move"]],
-    [["Base", "長押し=文字", "layer", "タップで Base に戻る。押している間だけ普通の文字入力（離すと Excel に戻る）"], ["0", "", "num"], ["(", "Shift+8", "num", "左かっこ（関数・数式用）"], [")", "Shift+9", "num", "右かっこ"], [",", "", "num", "引数の区切り"], [":", "", "num", "範囲の指定（A1:B5）"]],
+    [["A1へ", "Ctrl+Home", "move", "A1 へ移動"], ["PgDn", "PgDn", "move", "1画面下へ"], ["PgUp", "PgUp", "move", "1画面上へ"], ["最後へ", "Ctrl+End", "move", "データの最後のセルへ移動"], ["Del", "Delete", "edit", "セルの内容を消す"], ["BSpc", "Backspace", "edit"]],
+    [["←", "←", "move"], ["↓", "↓", "move"], ["↑", "↑", "move"], ["→", "→", "move"], ["Tab", "Tab", "move", "右のセルへ / 関数名の補完"], ["Enter", "Enter", "edit"]],
+    [["行選択", "Shift+Space", "move", "行全体を選択（日本語入力がオンだと効かないことがある）"], ["列選択", "Ctrl+Space", "move", "列全体を選択"], ["元に戻す", "Ctrl+Z", "edit", "元に戻す"], ["やり直し", "Ctrl+Y", "edit", "やり直す"], ["検索", "Ctrl+F", "sheet", "検索"], ["置換", "Ctrl+H", "sheet", "置換"]],
+    [["Base", "長押し=文字", "layer", "タップで Base に戻る。押している間だけ普通の文字入力（離すと Excel に戻る）"], ["=", "数式開始", "num", "数式の開始（JIS では Shift+-）"], ["(", "Shift+8", "num", "左かっこ（関数・数式用）"], [")", "Shift+9", "num", "右かっこ"], [",", "", "num", "引数の区切り"], [":", "", "num", "範囲の指定（A1:B5）"]],
   ];
 
   function renderHalf(title, rows) {
@@ -286,8 +286,8 @@
   }
 
   const board = document.getElementById("board");
-  board.appendChild(renderHalf("左手 = Excel 操作", LEFT));
-  board.appendChild(renderHalf("右手 = テンキー", RIGHT));
+  board.appendChild(renderHalf("左手", LEFT));
+  board.appendChild(renderHalf("右手", RIGHT));
 
   const list = document.getElementById("list");
   [...LEFT, ...RIGHT].flat().filter(k => k[3]).forEach(([label, sends, , desc]) => {

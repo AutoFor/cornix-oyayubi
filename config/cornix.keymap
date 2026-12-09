@@ -256,21 +256,22 @@
 
         excel_layer {
             display-name = "Excel";
-            // 左手=Excel操作 / 右手=テンキー。早見表: docs/guides/excel-layer.md
-            // 記号はJIS配列基準 (=はShift+-、+はShift+;)。数字はNumLockに左右されない通常キー
+            // 左手・右手ともExcel操作 (テンキーは無し。数字は NumNav で)。早見表: docs/excel-layer.html
+            // 記号はJIS配列基準 (=はShift+-、+はShift+;)
             // (Escは左下Esc/Winのタップ、ドロップダウン(Alt+↓)はAlt押しながら↓で出せる)
-            // (空き)  F2編集  F4($) ↑     前シート 次シート          ÷    7    8    9    −    BSpc
-            // (空き)  A+Ent   ←     ↓     →      列幅              ×    4    5    6    +    Enter
-            // Sft*   日付    枠固定 フィルタ 下へコピー Σ Mute MClk  =    1    2    3    .    Tab
-            // Esc/Win 書式   LAlt  LCtrl 挿入   削除              Base* 0   (    )    ,    :
+            // 右手の矢印は H J K L = ← ↓ ↑ →。Ctrl(左親指)・Shift(左小指)と同時押しで端移動・範囲選択
+            // (空き)  F2編集  F4($)  (空き)  前シート 次シート          A1へ  PgDn  PgUp  最後へ  Del   BSpc
+            // (空き)  A+Ent   (空き) (空き)  (空き)   列幅              ←     ↓     ↑     →      Tab   Enter
+            // Sft*   日付    枠固定 フィルタ 下へコピー Σ  Mute MClk    行選択 列選択 元に戻す やり直し 検索 置換
+            // Esc/Win 書式   LAlt  LCtrl  挿入     削除              Base* =     (     )      ,     :
             // Base*: タップ=Baseに戻る / 押している間=普通の文字入力(ExcelABC)。離すとExcelに戻る
             // 数式は Excelに固定したまま、関数名(文字)だけ Base* を押しながら打つ。
             // =VLO まで打って Tab で関数名を補完できる
             bindings = <
-&none            &kp F2       &kp F4         &kp UP         &kp LC(PG_UP)  &kp LC(PG_DN)                          &kp KP_DIVIDE   &kp N7     &kp N8          &kp N9          &kp KP_MINUS  &kp BSPC
-&none            &kp LA(ENTER) &kp LEFT      &kp DOWN       &kp RIGHT      &xl_autofit_col                        &kp KP_MULTIPLY &kp N4     &kp N5          &kp N6          &kp KP_PLUS   &kp ENTER
-&osf LSHFT LSHFT &kp LC(SEMI) &xl_freeze     &kp LC(LS(L))  &kp LC(D)      &kp LA(LS(MINUS)) &kp C_MUTE &mkp MCLK  &kp LS(MINUS)   &kp N1     &kp N2          &kp N3          &kp DOT       &kp TAB
-&td_esc_win      &kp LC(N1)   &kp LALT       &kp LCTRL      &kp LC(LS(SEMI)) &kp LC(MINUS)                        &tt_num L_XL_ABC L_BASE &kp N0  &kp LS(N8)      &kp LS(N9)      &kp COMMA     &kp SQT
+&none            &kp F2       &kp F4         &none          &kp LC(PG_UP)  &kp LC(PG_DN)                          &kp LC(HOME)    &kp PG_DN  &kp PG_UP       &kp LC(END)     &kp DEL       &kp BSPC
+&none            &kp LA(ENTER) &none         &none          &none          &xl_autofit_col                        &kp LEFT        &kp DOWN   &kp UP          &kp RIGHT       &kp TAB       &kp ENTER
+&osf LSHFT LSHFT &kp LC(SEMI) &xl_freeze     &kp LC(LS(L))  &kp LC(D)      &kp LA(LS(MINUS)) &kp C_MUTE &mkp MCLK  &kp LS(SPACE)   &kp LC(SPACE) &kp LC(Z)    &kp LC(Y)       &kp LC(F)     &kp LC(H)
+&td_esc_win      &kp LC(N1)   &kp LALT       &kp LCTRL      &kp LC(LS(SEMI)) &kp LC(MINUS)                        &tt_num L_XL_ABC L_BASE &kp LS(MINUS) &kp LS(N8) &kp LS(N9)  &kp COMMA     &kp SQT
             >;
             sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN &scroll_enc>;
         };
