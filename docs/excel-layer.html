@@ -122,7 +122,8 @@
   .how.one { background: var(--move); border-color: var(--move-line); }
   .how.combo { background: var(--sheet); border-color: var(--sheet-line); }
   .cat td:nth-child(4) { width: 196px; white-space: nowrap; }
-  .cat tr.want td { background: var(--move); }
+  .cat tr.one td { background: var(--move); }
+  .cat tr.combo td { background: var(--sheet); }
   .cat tr.no td { background: var(--mod); color: var(--muted); }
   .choice { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
   .choice button {
@@ -130,7 +131,8 @@
     background: var(--panel); color: var(--text);
   }
   .choice button + button { border-left: 1px solid var(--line); }
-  .choice button[aria-pressed="true"].want { background: #2e8b57; color: #fff; }
+  .choice button[aria-pressed="true"].one { background: #2e8b57; color: #fff; }
+  .choice button[aria-pressed="true"].combo { background: #b7791f; color: #fff; }
   .choice button[aria-pressed="true"].no { background: #6b7280; color: #fff; }
   @media (max-width: 560px) {
     .cat td:nth-child(4) { width: auto; white-space: normal; }
@@ -210,7 +212,7 @@
   <section id="catalog">
     <h2>Excel ショートカット候補一覧</h2>
     <p class="note">
-      Excel でよく使うショートカットの候補です。「希望」列で <b>割り当てたい</b> / <b>不要</b> を選び、
+      Excel でよく使うショートカットの候補です。「希望」列で <b>1キー</b>（1回押すだけで出したい） / <b>同時押し</b>（Ctrl などを押しながらでよい） / <b>不要</b> を選び、
       「希望をコピー」を押してそのまま Claude に貼り付けてください。キーボードの割り当てに反映します。
       もう一度押すと未選択に戻ります。選んだ内容はこのブラウザに保存されます。<br>
       「今の割当」列は、今の Excel レイヤーでの出し方です。
@@ -227,7 +229,8 @@
       <select id="show" aria-label="表示">
         <option value="all">すべて表示</option>
         <option value="none">未選択のみ</option>
-        <option value="want">割り当てたいのみ</option>
+        <option value="one">1キー希望のみ</option>
+        <option value="combo">同時押し希望のみ</option>
         <option value="no">不要のみ</option>
         <option value="assigned">今割り当てがあるもののみ</option>
       </select>
@@ -470,7 +473,7 @@
     return best;
   }
 
-  // 希望の状態: "want" = 割り当てたい / "no" = 不要 / なし = 未選択
+  // 希望の状態: "one" = 1キーにしたい / "combo" = 同時押しでよい / "no" = 不要 / なし = 未選択
   const STORE_KEY = "cornix-excel-choices";
   function loadChoices() {
     try { return new Map(Object.entries(JSON.parse(localStorage.getItem(STORE_KEY) || "{}"))); } catch (e) { return new Map(); }
@@ -479,6 +482,7 @@
     try { localStorage.setItem(STORE_KEY, JSON.stringify(Object.fromEntries(choices))); } catch (e) { /* 保存できなくても動作は続ける */ }
   }
   const choices = loadChoices();
+  choices.forEach((v, k) => { if (v === "want") choices.set(k, "one"); });
 
   function renderKeys(keys) {
     // "Alt H V V" は順押し、"Ctrl+Shift+L" は同時押し、" / " は別候補
@@ -491,7 +495,8 @@
 
   function paintRow(tr) {
     const state = choices.get(tr.dataset.id) || "";
-    tr.classList.toggle("want", state === "want");
+    tr.classList.toggle("one", state === "one");
+    tr.classList.toggle("combo", state === "combo");
     tr.classList.toggle("no", state === "no");
     tr.querySelectorAll(".choice button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === state)));
   }
@@ -513,7 +518,8 @@
       const howCell = how ? `<span class="how ${how === "同時押し" ? "combo" : "one"}">${how}</span>` : "";
       tr.innerHTML = `<td>${renderKeys(keys)}</td><td>${desc}</td><td>${howCell}</td>` +
         `<td><span class="choice" role="group" aria-label="${desc} の希望">` +
-        `<button type="button" class="want" data-v="want">割り当てたい</button>` +
+        `<button type="button" class="one" data-v="one">1キー</button>` +
+        `<button type="button" class="combo" data-v="combo">同時押し</button>` +
         `<button type="button" class="no" data-v="no">不要</button></span></td>`;
       tr.querySelectorAll(".choice button").forEach(b => b.addEventListener("click", () => {
         // 同じボタンをもう一度押すと未選択に戻す
@@ -530,7 +536,8 @@
   const countEl = document.getElementById("count");
   function updateCount() {
     const v = [...choices.values()];
-    countEl.textContent = `割り当てたい ${v.filter(x => x === "want").length} / 不要 ${v.filter(x => x === "no").length}`;
+    const n = st => v.filter(x => x === st).length;
+    countEl.textContent = `1キー ${n("one")} / 同時押し ${n("combo")} / 不要 ${n("no")}`;
   }
   updateCount();
 
@@ -564,7 +571,7 @@
       });
       return lines.length ? [`■ ${title}`, ...lines] : [];
     };
-    const body = [...section("割り当てしてほしい", "want"), ...section("割り当て不要", "no")];
+    const body = [...section("1キーで割り当ててほしい", "one"), ...section("同時押しで出せればよい", "combo"), ...section("割り当て不要", "no")];
     return body.length ? ["Excel レイヤーの割り当て希望:", ...body].join("\n") : "";
   }
 
