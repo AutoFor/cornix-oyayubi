@@ -147,6 +147,8 @@
   .tag { font-size: .72rem; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--layer-line); background: var(--layer); margin-left: 6px; white-space: nowrap; }
   .note { font-size: .85rem; color: var(--muted); }
   .outwrap { margin: 0 0 12px; }
+  .savedmark { display: block; font-size: .72rem; color: var(--muted); margin-top: 2px; }
+  .savedmark.pending { color: #c2410c; font-weight: 600; }
   .copymsg { margin: 0 0 6px; font-weight: 600; }
   .outwrap textarea {
     width: 100%; box-sizing: border-box; font: .85rem/1.5 Consolas, "Cascadia Mono", monospace;
@@ -220,11 +222,11 @@
     <p class="note">
       Excel でよく使うショートカットの候補です。「希望」列で <b>1キー</b>（1回押すだけで出したい） / <b>同時押し</b>（Ctrl などを押しながらでよい） / <b>不要</b> を選び、
       「希望をコピー」を押してそのまま Claude に貼り付けてください。キーボードの割り当てに反映します。
-      もう一度押すと未選択に戻ります。選んだ内容はこのブラウザに保存されます。<br>
+      もう一度押すと未選択に戻ります。<br>Claude に送って反映済みの希望は <b>保存済</b> としてページに保存され、ずっと残ります。コピーされるのはまだ送っていない変更（<b>未送信</b>）だけです。<br>
       「今の割当」列は、今の Excel レイヤーでの出し方です。
       <span class="how one">1キー</span> = 1回押すだけでそのショートカットになるキーがある /
       <span class="how one">1キー(マクロ)</span> = Alt から始まる順押しを1キーで自動入力 /
-      <span class="how combo">同時押し</span> = 専用キーはないが、レイヤー上の Ctrl・Shift・Alt を押しながら別のキーを押せば出せる /
+      <span class="how combo">同時押し</span> = 専用キーはないが、レイヤー上の Ctrl・Shift・Alt を押しながら別のキーを押せば出せる / <span class="how combo">同時押し+右親指</span> = Ctrl などと右親指（文字入力）を押しながら文字キー（例: Ctrl+C） /
       空欄 = 今は出せない。外したいものは「不要」を選んでください。<br>
       <kbd>Alt</kbd><span class="seq">→</span><kbd>H</kbd> のような矢印つきは「順に押す」（リボンのキーヒント）で、1キーのマクロにできます。
       キーヒントの文字は Excel のバージョンで違うことがあるので、<kbd>Alt</kbd> を押したときに出る文字で確認してください。
@@ -242,7 +244,7 @@
       </select>
       <span class="count" id="count"></span>
       <button type="button" class="primary" id="copy">希望をコピー</button>
-      <button type="button" id="clear">選択をクリア</button>
+      <button type="button" id="clear">未送信の変更を取り消す</button>
     </div>
     <div id="outwrap" class="outwrap" hidden>
       <p id="copymsg" class="copymsg"></p>
@@ -255,7 +257,7 @@
 <script>
   // [表示, 送るキー, 種類, 説明(一覧に載せるときだけ)]
   const LEFT = [
-    [["値貼付", "Alt H V V", "macro", "値のみ貼り付け"], ["F2編集", "F2", "edit", "セルを編集モードにする"], ["F4($)", "F4", "edit", "参照の絶対/相対を切り替え（編集中以外は直前の操作を繰り返し）"], ["↑", "↑", "move"], ["前シート", "Ctrl+PgUp", "sheet", "前のシートへ"], ["次シート", "Ctrl+PgDn", "sheet", "次のシートへ"]],
+    [["空き", "", "mod"], ["F2編集", "F2", "edit", "セルを編集モードにする"], ["F4($)", "F4", "edit", "参照の絶対/相対を切り替え（編集中以外は直前の操作を繰り返し）"], ["↑", "↑", "move"], ["前シート", "Ctrl+PgUp", "sheet", "前のシートへ"], ["次シート", "Ctrl+PgDn", "sheet", "次のシートへ"]],
     [["空き", "", "mod"], ["A+Ent", "Alt+Enter", "edit", "セル内で改行"], ["←", "←", "move"], ["↓", "↓", "move"], ["→", "→", "move"], ["列幅", "Alt H O I", "macro", "列の幅の自動調整"]],
     [["Shift", "Shift", "mod"], ["日付", "Ctrl+;", "edit", "今日の日付を入力"], ["枠固定", "Alt W F F", "macro", "ウィンドウ枠の固定 / 解除"], ["フィルタ", "Ctrl+Shift+L", "sheet", "フィルターのオン / オフ"], ["下へコピー", "Ctrl+D", "edit", "上のセルを下へコピー"], ["Σ合計", "Alt+=", "edit", "オート SUM（JIS では Alt+Shift+-）"]],
     [["Esc/Win", "2回でWin", "mod"], ["書式", "Ctrl+1", "sheet", "セルの書式設定"], ["Alt", "Alt", "mod"], ["Ctrl", "Ctrl", "mod"], ["挿入", "Ctrl++", "sheet", "行・列・セルの挿入（JIS では Ctrl+Shift+;）"], ["削除", "Ctrl+-", "sheet", "行・列・セルの削除"]],
@@ -465,7 +467,7 @@
 
   function howNow(keys) {
     // " / " で並んだ候補のうち、一番ラクな出し方を返す
-    const rank = { "1キー": 3, "1キー(マクロ)": 3, "同時押し": 1, "": 0 };
+    const rank = { "1キー": 3, "1キー(マクロ)": 3, "同時押し": 2, "同時押し+右親指": 1, "": 0 };
     let best = "";
     keys.split(" / ").forEach(k => {
       let r = "";
@@ -477,6 +479,9 @@
         const modsOk = parts.every(m => MODS.has(m));
         const mainOk = main === "矢印" ? ARROWS.every(a => PLAIN.has(a)) : PLAIN.has(main);
         if (modsOk && mainOk) r = "同時押し";
+        // 文字キーは Excel レイヤーに無いが、右親指(Base*)を押している間は文字が出る
+        // (ExcelABC にも Ctrl/Alt/Shift がある) → 修飾キー + 右親指 + 文字 で出せる
+        else if (modsOk && /^[A-Z]$/.test(main)) r = "同時押し+右親指";
       }
       if (rank[r] > rank[best]) best = r;
     });
@@ -491,8 +496,31 @@
   function saveChoices() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(Object.fromEntries(choices))); } catch (e) { /* 保存できなくても動作は続ける */ }
   }
+  // Claude に送って反映済みの希望 (ページに保存。ブラウザを変えても・クリアしても残る)
+  // キーは "キー｜内容"。ここを変えたいときは画面で選び直してコピーし、Claude に送る
+  const SAVED = {
+    "Ctrl+Enter｜選択範囲すべてに同じ値を入力": "combo",
+    "Ctrl+C｜コピー": "combo",
+    "Ctrl+X｜切り取り": "combo",
+    "Ctrl+V｜貼り付け": "combo",
+    "Ctrl+Alt+V｜形式を選択して貼り付け（ダイアログ）": "combo",
+    "Alt H V V｜値のみ貼り付け": "no",
+    "Alt H V A｜値と数値の書式を貼り付け": "no",
+    "Alt H V F｜数式のみ貼り付け": "no",
+    "Alt H V R｜書式のみ貼り付け": "no",
+  };
+
+  // choices = このブラウザでの、まだ送っていない変更だけ ("none" = 保存済みの希望を取り消す)
   const choices = loadChoices();
-  choices.forEach((v, k) => { if (v === "want") choices.set(k, "one"); });
+  choices.forEach((v, k) => {
+    if (v === "want") choices.set(k, v = "one");
+    if (v === (SAVED[k] || "none")) choices.delete(k);  // もう保存済みと同じなら変更ではない
+  });
+  saveChoices();
+  function stateOf(id) {
+    if (choices.has(id)) return choices.get(id) === "none" ? "" : choices.get(id);
+    return SAVED[id] || "";
+  }
 
   function renderKeys(keys) {
     // "Alt H V V" は順押し、"Ctrl+Shift+L" は同時押し、" / " は別候補
@@ -504,7 +532,11 @@
   }
 
   function paintRow(tr) {
-    const state = choices.get(tr.dataset.id) || "";
+    const id = tr.dataset.id;
+    const state = stateOf(id);
+    const mark = tr.querySelector(".savedmark");
+    mark.textContent = choices.has(id) ? "未送信" : (SAVED[id] ? "保存済" : "");
+    mark.className = "savedmark" + (choices.has(id) ? " pending" : "");
     tr.classList.toggle("one", state === "one");
     tr.classList.toggle("combo", state === "combo");
     tr.classList.toggle("no", state === "no");
@@ -525,15 +557,16 @@
       tr.dataset.cat = cat;
       tr.dataset.assigned = how;
       tr.dataset.text = `${cat} ${keys} ${desc} ${how}`.toLowerCase();
-      const howCell = how ? `<span class="how ${how === "同時押し" ? "combo" : "one"}">${how}</span>` : "";
+      const howCell = how ? `<span class="how ${how.startsWith("同時押し") ? "combo" : "one"}">${how}</span>` : "";
       tr.innerHTML = `<td>${renderKeys(keys)}</td><td>${desc}</td><td>${howCell}</td>` +
         `<td><span class="choice" role="group" aria-label="${desc} の希望">` +
         `<button type="button" class="one" data-v="one">1キー</button>` +
         `<button type="button" class="combo" data-v="combo">同時押し</button>` +
-        `<button type="button" class="no" data-v="no">不要</button></span></td>`;
+        `<button type="button" class="no" data-v="no">不要</button></span><span class="savedmark"></span></td>`;
       tr.querySelectorAll(".choice button").forEach(b => b.addEventListener("click", () => {
         // 同じボタンをもう一度押すと未選択に戻す
-        choices.get(id) === b.dataset.v ? choices.delete(id) : choices.set(id, b.dataset.v);
+        const next = stateOf(id) === b.dataset.v ? "" : b.dataset.v;
+        next === (SAVED[id] || "") ? choices.delete(id) : choices.set(id, next || "none");
         saveChoices(); paintRow(tr); updateCount(); applyFilter();
       }));
       paintRow(tr);
@@ -545,9 +578,9 @@
   const rows = () => [...document.querySelectorAll(".cat tbody tr")];
   const countEl = document.getElementById("count");
   function updateCount() {
-    const v = [...choices.values()];
+    const v = rows().map(tr => stateOf(tr.dataset.id));
     const n = st => v.filter(x => x === st).length;
-    countEl.textContent = `1キー ${n("one")} / 同時押し ${n("combo")} / 不要 ${n("no")}`;
+    countEl.textContent = `1キー ${n("one")} / 同時押し ${n("combo")} / 不要 ${n("no")}（未送信 ${choices.size}）`;
   }
   updateCount();
 
@@ -559,7 +592,7 @@
     document.querySelectorAll(".cat").forEach(div => {
       let shown = 0;
       div.querySelectorAll("tbody tr").forEach(tr => {
-        const state = choices.get(tr.dataset.id) || "none";
+        const state = stateOf(tr.dataset.id) || "none";
         const okShow = show === "all" || (show === "assigned" ? tr.dataset.assigned : state === show);
         const hit = (!q || tr.dataset.text.includes(q)) && okShow;
         tr.hidden = !hit; if (hit) shown++;
@@ -574,6 +607,7 @@
     const section = (title, state) => {
       const lines = [];
       let lastCat = "";
+      // 送るのは未送信の変更だけ (保存済みのものは毎回送らない)
       rows().filter(tr => choices.get(tr.dataset.id) === state).forEach(tr => {
         if (tr.dataset.cat !== lastCat) { lines.push(`【${tr.dataset.cat}】`); lastCat = tr.dataset.cat; }
         const [keys, desc] = tr.dataset.id.split("｜");
@@ -581,7 +615,7 @@
       });
       return lines.length ? [`■ ${title}`, ...lines] : [];
     };
-    const body = [...section("1キーで割り当ててほしい", "one"), ...section("同時押しで出せればよい", "combo"), ...section("割り当て不要", "no")];
+    const body = [...section("1キーで割り当ててほしい", "one"), ...section("同時押しで出せればよい", "combo"), ...section("割り当て不要", "no"), ...section("希望を取り消す（未選択に戻す）", "none")];
     return body.length ? ["Excel レイヤーの割り当て希望:", ...body].join("\n") : "";
   }
 
@@ -607,7 +641,7 @@
     if (!text) {
       document.getElementById("outwrap").hidden = false;
       document.getElementById("out").value = "";
-      msg.textContent = "まだ何も選んでいません。「希望」列のボタンを押してください。";
+      msg.textContent = "未送信の変更はありません。「希望」列のボタンで選び直すと、その分だけコピーされます。";
       return;
     }
     const ok = await copyText(text);
@@ -618,7 +652,7 @@
   });
 
   document.getElementById("clear").addEventListener("click", () => {
-    if (choices.size && !window.confirm("選んだ希望をすべてクリアしますか？")) return;
+    if (choices.size && !window.confirm("まだ送っていない変更を取り消しますか？（保存済みの希望は残ります）")) return;
     choices.clear(); saveChoices();
     rows().forEach(paintRow);
     updateCount(); applyFilter();
