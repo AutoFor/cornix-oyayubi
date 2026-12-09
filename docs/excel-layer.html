@@ -186,8 +186,11 @@
       <li><b>入る</b>: Base の右手最下段・<b>左端</b>をタップ → Excel に固定。押している間だけでも Excel になる</li>
       <li><b>戻る</b>: Excel レイヤーで同じキー（右手最下段・左端の「Base」）をタップ</li>
       <li><b>一時的に文字を打つ</b>: Excel レイヤーのまま、同じキーを<b>押している間だけ</b>普通の文字入力になる。離すと Excel に戻る</li>
-      <li>矢印は Ctrl（左親指）や Shift（左小指）と同時押しで、端への移動（Ctrl+矢印）や範囲選択（Shift+矢印）になる</li>
-      <li>Esc は左下の Esc/Win をタップ。ドロップダウンを開く（Alt+↓）は Alt を押しながら ↓</li>
+      <li>矢印（右手 H J K L）は Ctrl*（左親指）や Shift（左小指）と同時押しで、端への移動（Ctrl+矢印）や範囲選択（Shift+矢印）になる</li>
+      <li><b>Ctrl*</b>（左親指）: 押している間は左手が文字になる。Ctrl を押したまま C でコピー、V で貼り付け。右手の H J K L は矢印のまま</li>
+      <li><b>Alt*</b>: タップすると Alt を送って文字入力モードになる。<code>H O I</code> のようにキーヒントをそのまま打てる。
+        終わったら <b>Alt* をもう一度タップ</b>、右親指、または <b>Esc</b> で Excel に戻る。押しっぱなしなら Alt + 文字（右手 H J K L は矢印のまま）</li>
+      <li>Esc は左下の Esc/Win をタップ。ドロップダウンを開く（Alt+↓）は Alt* を押しながら ↓</li>
     </ul>
   </section>
 
@@ -226,7 +229,7 @@
       「今の割当」列は、今の Excel レイヤーでの出し方です。
       <span class="how one">1キー</span> = 1回押すだけでそのショートカットになるキーがある /
       <span class="how one">1キー(マクロ)</span> = Alt から始まる順押しを1キーで自動入力 /
-      <span class="how combo">同時押し</span> = 専用キーはないが、レイヤー上の Ctrl・Shift・Alt を押しながら別のキーを押せば出せる / <span class="how combo">同時押し+右親指</span> = Ctrl などと右親指（文字入力）を押しながら文字キー（例: Ctrl+C） /
+      <span class="how combo">同時押し</span> = 専用キーはないが、レイヤー上の Ctrl・Shift・Alt を押しながら別のキーを押せば出せる / <span class="how combo">Alt→順押し</span> = Alt* をタップしてから文字を順に打つ（例: Alt* → H O I） / <span class="how combo">同時押し+右親指</span> = 右親指（文字入力）も押しながら（Ctrl+H・J・K・L など） /
       空欄 = 今は出せない。外したいものは「不要」を選んでください。<br>
       <kbd>Alt</kbd><span class="seq">→</span><kbd>H</kbd> のような矢印つきは「順に押す」（リボンのキーヒント）で、1キーのマクロにできます。
       キーヒントの文字は Excel のバージョンで違うことがあるので、<kbd>Alt</kbd> を押したときに出る文字で確認してください。
@@ -260,7 +263,7 @@
     [["空き", "", "mod"], ["F2編集", "F2", "edit", "セルを編集モードにする"], ["F4($)", "F4", "edit", "参照の絶対/相対を切り替え（編集中以外は直前の操作を繰り返し）"], ["空き", "", "mod"], ["前シート", "Ctrl+PgUp", "sheet", "前のシートへ"], ["次シート", "Ctrl+PgDn", "sheet", "次のシートへ"]],
     [["空き", "", "mod"], ["A+Ent", "Alt+Enter", "edit", "セル内で改行"], ["空き", "", "mod"], ["空き", "", "mod"], ["空き", "", "mod"], ["列幅", "Alt H O I", "macro", "列の幅の自動調整"]],
     [["Shift", "Shift", "mod"], ["日付", "Ctrl+;", "edit", "今日の日付を入力"], ["枠固定", "Alt W F F", "macro", "ウィンドウ枠の固定 / 解除"], ["フィルタ", "Ctrl+Shift+L", "sheet", "フィルターのオン / オフ"], ["下へコピー", "Ctrl+D", "edit", "上のセルを下へコピー"], ["Σ合計", "Alt+=", "edit", "オート SUM（JIS では Alt+Shift+-）"]],
-    [["Esc/Win", "2回でWin", "mod"], ["書式", "Ctrl+1", "sheet", "セルの書式設定"], ["Alt", "Alt", "mod"], ["Ctrl", "Ctrl", "mod"], ["挿入", "Ctrl++", "sheet", "行・列・セルの挿入（JIS では Ctrl+Shift+;）"], ["削除", "Ctrl+-", "sheet", "行・列・セルの削除"]],
+    [["Esc/Win", "2回でWin", "mod"], ["書式", "Ctrl+1", "sheet", "セルの書式設定"], ["Alt*", "タップ=キーヒント", "mod", "タップ: Alt を送って文字入力モードに（H O I などをそのまま打てる）。もう一度 Alt* か Esc で戻る。押しっぱなし: Alt + 文字（右手 H J K L は矢印のまま）"], ["Ctrl*", "押す間=Ctrl+文字", "mod", "押している間 Ctrl + 文字（Ctrl+C・V・Z などを1手で）。右手 H J K L は矢印のまま"], ["挿入", "Ctrl++", "sheet", "行・列・セルの挿入（JIS では Ctrl+Shift+;）"], ["削除", "Ctrl+-", "sheet", "行・列・セルの削除"]],
   ];
   const RIGHT = [
     [["A1へ", "Ctrl+Home", "move", "A1 へ移動"], ["PgDn", "PgDn", "move", "1画面下へ"], ["PgUp", "PgUp", "move", "1画面上へ"], ["最後へ", "Ctrl+End", "move", "データの最後のセルへ移動"], ["Del", "Delete", "edit", "セルの内容を消す"], ["BSpc", "Backspace", "edit"]],
@@ -456,7 +459,7 @@
   // Esc は左下 Esc/Win のタップで出る
   const ONE_KEY = new Set(["Esc"]), MACRO = new Set(), PLAIN = new Set(["Esc"]), MODS = new Set();
   [...LEFT, ...RIGHT].flat().forEach(([label, sends, kind]) => {
-    if (kind === "mod") { if (["Ctrl", "Shift", "Alt"].includes(label)) MODS.add(label); return; }
+    if (kind === "mod") { const m = label.replace("*", ""); if (["Ctrl", "Shift", "Alt"].includes(m)) MODS.add(m); return; }
     if (kind === "layer") return;
     const s = ALIAS[sends] || sends || label;
     if (kind === "macro") MACRO.add(s);
@@ -467,18 +470,25 @@
 
   function howNow(keys) {
     // " / " で並んだ候補のうち、一番ラクな出し方を返す
-    const rank = { "1キー": 3, "1キー(マクロ)": 3, "同時押し": 2, "同時押し+右親指": 1, "": 0 };
+    const rank = { "1キー": 3, "1キー(マクロ)": 3, "同時押し": 2, "Alt→順押し": 2, "同時押し+右親指": 1, "": 0 };
     let best = "";
     keys.split(" / ").forEach(k => {
       let r = "";
       if (MACRO.has(k)) r = "1キー(マクロ)";
+      // "Alt H O I" のような順押し: Alt* をタップすると文字入力モードになるので、そのまま打てる
+      else if (/^Alt( [A-Z])+$/.test(k)) r = "Alt→順押し";
       else if (ONE_KEY.has(k)) r = "1キー";
       else if (k.includes("+")) {
         const parts = k.split("+");
         const main = parts.pop() || "+";
         const modsOk = parts.every(m => MODS.has(m));
         const mainOk = main === "矢印" ? ARROWS.every(a => PLAIN.has(a)) : PLAIN.has(main);
-        if (modsOk && mainOk) r = "同時押し";
+        // Ctrl* を押している間は文字が出る (右手 H J K L は矢印のままなので除く)
+        // Alt* を押している間も同じ (Alt+↓ のため矢印を残している)
+        const letter = /^([A-Z]|;)$/.test(main);  // ; も ExcelCtrl にある
+        const ctrlLetter = parts.includes("Ctrl") && letter && !"HJKL".includes(main);
+        const altLetter = parts.includes("Alt") && letter && !"HJKL".includes(main);
+        if (modsOk && (mainOk || ctrlLetter || altLetter)) r = "同時押し";
         // 文字キーは Excel レイヤーに無いが、右親指(Base*)を押している間は文字が出る
         // (ExcelABC にも Ctrl/Alt/Shift がある) → 修飾キー + 右親指 + 文字 で出せる
         else if (modsOk && /^[A-Z]$/.test(main)) r = "同時押し+右親指";
@@ -557,7 +567,7 @@
       tr.dataset.cat = cat;
       tr.dataset.assigned = how;
       tr.dataset.text = `${cat} ${keys} ${desc} ${how}`.toLowerCase();
-      const howCell = how ? `<span class="how ${how.startsWith("同時押し") ? "combo" : "one"}">${how}</span>` : "";
+      const howCell = how ? `<span class="how ${how.startsWith("1キー") ? "one" : "combo"}">${how}</span>` : "";
       tr.innerHTML = `<td>${renderKeys(keys)}</td><td>${desc}</td><td>${howCell}</td>` +
         `<td><span class="choice" role="group" aria-label="${desc} の希望">` +
         `<button type="button" class="one" data-v="one">1キー</button>` +
