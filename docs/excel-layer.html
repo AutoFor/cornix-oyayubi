@@ -146,6 +146,12 @@
   .seq { color: var(--muted); margin: 0 1px; }
   .tag { font-size: .72rem; padding: 1px 6px; border-radius: 999px; border: 1px solid var(--layer-line); background: var(--layer); margin-left: 6px; white-space: nowrap; }
   .note { font-size: .85rem; color: var(--muted); }
+  .outwrap { margin: 0 0 12px; }
+  .copymsg { margin: 0 0 6px; font-weight: 600; }
+  .outwrap textarea {
+    width: 100%; box-sizing: border-box; font: .85rem/1.5 Consolas, "Cascadia Mono", monospace;
+    padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text);
+  }
   @media print {
     .catalog-bar { position: static; }
     body { background: #fff; }
@@ -237,6 +243,10 @@
       <span class="count" id="count"></span>
       <button type="button" class="primary" id="copy">希望をコピー</button>
       <button type="button" id="clear">選択をクリア</button>
+    </div>
+    <div id="outwrap" class="outwrap" hidden>
+      <p id="copymsg" class="copymsg"></p>
+      <textarea id="out" readonly rows="8" aria-label="コピーする内容"></textarea>
     </div>
     <div id="cats"></div>
   </section>
@@ -575,14 +585,36 @@
     return body.length ? ["Excel レイヤーの割り当て希望:", ...body].join("\n") : "";
   }
 
-  document.getElementById("copy").addEventListener("click", async e => {
-    const btn = e.currentTarget;
-    const reset = () => setTimeout(() => btn.textContent = "希望をコピー", 1500);
+  // クリップボードAPIが使えない環境 (アプリ内ブラウザ等) でもコピーできるように、
+  // 1) navigator.clipboard 2) execCommand("copy") の順に試し、どちらでも結果を画面の欄に表示する
+  function copyText(text) {
+    const box = document.getElementById("out");
+    box.value = text;
+    document.getElementById("outwrap").hidden = false;
+    const viaExec = () => {
+      box.focus(); box.select();
+      try { return document.execCommand("copy"); } catch (e) { return false; }
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).then(() => true, viaExec);
+    }
+    return Promise.resolve(viaExec());
+  }
+
+  document.getElementById("copy").addEventListener("click", async () => {
+    const msg = document.getElementById("copymsg");
     const text = buildText();
-    if (!text) { btn.textContent = "まだ選んでいません"; reset(); return; }
-    try { await navigator.clipboard.writeText(text); btn.textContent = "コピーしました"; }
-    catch (err) { window.prompt("コピーしてください", text); }
-    reset();
+    if (!text) {
+      document.getElementById("outwrap").hidden = false;
+      document.getElementById("out").value = "";
+      msg.textContent = "まだ何も選んでいません。「希望」列のボタンを押してください。";
+      return;
+    }
+    const ok = await copyText(text);
+    msg.textContent = ok
+      ? "コピーしました。Claude に貼り付けてください（下の欄にも同じ内容があります）。"
+      : "自動でコピーできませんでした。下の欄を全選択（Ctrl+A）してコピー（Ctrl+C）してください。";
+    document.getElementById("outwrap").scrollIntoView({ block: "nearest" });
   });
 
   document.getElementById("clear").addEventListener("click", () => {
