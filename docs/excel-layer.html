@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cornix Excel レイヤー</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --panel: #ffffff;
+    --text: #1d2330;
+    --muted: #667085;
+    --line: #d9dde5;
+    --key: #ffffff;
+    --key-line: #cfd5df;
+    --edit: #e6f0ff;   --edit-line: #8fb3ec;
+    --move: #e8f6ee;   --move-line: #8cc9a5;
+    --sheet: #fff3e0;  --sheet-line: #e6b66f;
+    --macro: #f3eaff;  --macro-line: #b79ae0;
+    --num: #eef1f5;    --num-line: #aab3c2;
+    --mod: #f4f4f4;    --mod-line: #c4c4c4;
+    --layer: #ffe8e8;  --layer-line: #e39a9a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12151b; --panel: #1a1e26; --text: #e6e9ef; --muted: #98a2b3;
+      --line: #2c323d; --key: #20252e; --key-line: #353c48;
+      --edit: #1b2a44;  --edit-line: #3f6bb0;
+      --move: #183226;  --move-line: #3d8a5f;
+      --sheet: #3a2c14; --sheet-line: #a7782f;
+      --macro: #2c2142; --macro-line: #7d5bb5;
+      --num: #232934;   --num-line: #4b5566;
+      --mod: #24272d;   --mod-line: #464b54;
+      --layer: #3d1f22; --layer-line: #a5585d;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12151b; --panel: #1a1e26; --text: #e6e9ef; --muted: #98a2b3;
+    --line: #2c323d; --key: #20252e; --key-line: #353c48;
+    --edit: #1b2a44;  --edit-line: #3f6bb0;
+    --move: #183226;  --move-line: #3d8a5f;
+    --sheet: #3a2c14; --sheet-line: #a7782f;
+    --macro: #2c2142; --macro-line: #7d5bb5;
+    --num: #232934;   --num-line: #4b5566;
+    --mod: #24272d;   --mod-line: #464b54;
+    --layer: #3d1f22; --layer-line: #a5585d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", "Hiragino Sans", "Yu Gothic UI", Meiryo, sans-serif;
+    line-height: 1.5;
+  }
+  main { max-width: 1120px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.5rem; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 20px; font-size: .95rem; }
+  .board {
+    display: flex; gap: 24px; justify-content: center; flex-wrap: wrap;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 20px 16px;
+  }
+  .half h2 { font-size: .85rem; color: var(--muted); margin: 0 0 8px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(6, 70px); gap: 6px; }
+  .key {
+    height: 64px; border-radius: 8px; border: 1px solid var(--key-line); background: var(--key);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 2px 3px; overflow: hidden;
+  }
+  .key .l { font-weight: 650; font-size: .88rem; line-height: 1.2; }
+  .key .s { font-size: .66rem; color: var(--muted); line-height: 1.2; margin-top: 2px; word-break: break-all; }
+  .key.thumb { border-bottom-width: 3px; }
+  .edit  { background: var(--edit);  border-color: var(--edit-line); }
+  .move  { background: var(--move);  border-color: var(--move-line); }
+  .sheet { background: var(--sheet); border-color: var(--sheet-line); }
+  .macro { background: var(--macro); border-color: var(--macro-line); }
+  .num   { background: var(--num);   border-color: var(--num-line); }
+  .num .l { font-size: 1.15rem; }
+  .mod   { background: var(--mod);   border-color: var(--mod-line); }
+  .layer { background: var(--layer); border-color: var(--layer-line); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin: 16px 0 0; font-size: .85rem; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 14px; height: 14px; border-radius: 4px; border: 1px solid; display: inline-block; }
+  section { margin-top: 28px; }
+  section h2 { font-size: 1.1rem; margin: 0 0 10px; }
+  ul { margin: 0; padding-left: 1.2em; }
+  li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: .9rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--bg); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .85em; }
+  .table-wrap { overflow-x: auto; }
+  @media (max-width: 560px) {
+    .grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+    .half { width: 100%; }
+    .key { height: 54px; }
+    .key .l { font-size: .72rem; }
+    .key .s { display: none; }
+    .num .l { font-size: .95rem; }
+  }
+  @media print {
+    body { background: #fff; }
+    .board, table { border-color: #999; }
+    section.howto { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>Cornix Excel レイヤー</h1>
+  <p class="lead">左手 = Excel 操作 / 右手 = テンキー。Base の右手最下段・左端をタップで固定、押している間だけでも使えます。</p>
+
+  <div class="board" id="board"></div>
+
+  <div class="legend">
+    <span><i class="edit"></i>入力・編集</span>
+    <span><i class="move"></i>移動・選択</span>
+    <span><i class="sheet"></i>シート・行列</span>
+    <span><i class="macro"></i>マクロ（Alt キーヒント）</span>
+    <span><i class="num"></i>テンキー</span>
+    <span><i class="mod"></i>修飾キー</span>
+    <span><i class="layer"></i>レイヤー切替</span>
+  </div>
+
+  <section class="howto">
+    <h2>入り方・戻り方</h2>
+    <ul>
+      <li><b>入る</b>: Base の右手最下段・<b>左端</b>をタップ → Excel に固定。押している間だけでも Excel になる</li>
+      <li><b>戻る</b>: Excel レイヤーで同じキー（右手最下段・左端の「Base」）をタップ</li>
+      <li><b>一時的に文字を打つ</b>: Excel レイヤーのまま、同じキーを<b>押している間だけ</b>普通の文字入力になる。離すと Excel に戻る</li>
+      <li>矢印は Ctrl（左親指）や Shift（左小指）と同時押しで、端への移動（Ctrl+矢印）や範囲選択（Shift+矢印）になる</li>
+      <li>Esc は左下の Esc/Win をタップ。ドロップダウンを開く（Alt+↓）は Alt を押しながら ↓</li>
+    </ul>
+  </section>
+
+  <section class="howto">
+    <h2>数式の入れ方（例: <code>=VLOOKUP(A2,B:D,2,0)</code>）</h2>
+    <ul>
+      <li>やり方は2通り。どちらも右親指の同じキーを押しながら、もう一方を打つ
+        <ul>
+          <li><b>Excel に固定して打つ</b>: 数字・<code>( ) , :</code> はそのまま、関数名やセル番地の<b>文字だけ右親指キーを押しながら</b>打つ</li>
+          <li><b>Base のまま打つ</b>: 文字はそのまま、<b>数字・<code>( ) , :</code> だけ右親指キーを押しながら</b>打つ</li>
+        </ul>
+      </li>
+      <li><code>=VLO</code> まで打って <b>Tab</b>（右手3段目の右端）を押すと、Excel が <code>VLOOKUP(</code> まで補完する</li>
+      <li>数式の編集中に矢印キー（左手）を押すと、セル参照を選べる。<b>F4</b> で <code>$</code> の付け外し</li>
+      <li>検索の型は <code>FALSE</code> の代わりに <code>0</code>（完全一致）でよい</li>
+      <li>記号は Windows の JIS 配列前提（<code>=</code> は Shift+-、<code>+</code> は Shift+;）。数字は NumLock に左右されない</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>一覧</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>表示</th><th>送るキー</th><th>内容</th></tr></thead>
+        <tbody id="list"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+  // [表示, 送るキー, 種類, 説明(一覧に載せるときだけ)]
+  const LEFT = [
+    [["値貼付", "Alt H V V", "macro", "値のみ貼り付け"], ["F2編集", "F2", "edit", "セルを編集モードにする"], ["F4($)", "F4", "edit", "参照の絶対/相対を切り替え（編集中以外は直前の操作を繰り返し）"], ["↑", "↑", "move"], ["前シート", "Ctrl+PgUp", "sheet", "前のシートへ"], ["次シート", "Ctrl+PgDn", "sheet", "次のシートへ"]],
+    [["C+Ent", "Ctrl+Enter", "edit", "選択範囲すべてに同じ値を入力"], ["A+Ent", "Alt+Enter", "edit", "セル内で改行"], ["←", "←", "move"], ["↓", "↓", "move"], ["→", "→", "move"], ["列幅", "Alt H O I", "macro", "列の幅の自動調整"]],
+    [["Shift", "Shift", "mod"], ["日付", "Ctrl+;", "edit", "今日の日付を入力"], ["枠固定", "Alt W F F", "macro", "ウィンドウ枠の固定 / 解除"], ["フィルタ", "Ctrl+Shift+L", "sheet", "フィルターのオン / オフ"], ["下へコピー", "Ctrl+D", "edit", "上のセルを下へコピー"], ["Σ合計", "Alt+=", "edit", "オート SUM（JIS では Alt+Shift+-）"]],
+    [["Esc/Win", "2回でWin", "mod"], ["書式", "Ctrl+1", "sheet", "セルの書式設定"], ["Alt", "Alt", "mod"], ["Ctrl", "Ctrl", "mod"], ["挿入", "Ctrl++", "sheet", "行・列・セルの挿入（JIS では Ctrl+Shift+;）"], ["削除", "Ctrl+-", "sheet", "行・列・セルの削除"]],
+  ];
+  const RIGHT = [
+    [["÷", "/", "num"], ["7", "", "num"], ["8", "", "num"], ["9", "", "num"], ["−", "-", "num"], ["BSpc", "Backspace", "edit"]],
+    [["×", "*", "num"], ["4", "", "num"], ["5", "", "num"], ["6", "", "num"], ["+", "+", "num"], ["Enter", "Enter", "edit"]],
+    [["=", "数式開始", "num", "数式の開始（JIS では Shift+-）"], ["1", "", "num"], ["2", "", "num"], ["3", "", "num"], [".", "", "num"], ["Tab", "Tab", "move"]],
+    [["Base", "長押し=文字", "layer", "タップで Base に戻る。押している間だけ普通の文字入力（離すと Excel に戻る）"], ["0", "", "num"], ["(", "Shift+8", "num", "左かっこ（関数・数式用）"], [")", "Shift+9", "num", "右かっこ"], [",", "", "num", "引数の区切り"], [":", "", "num", "範囲の指定（A1:B5）"]],
+  ];
+
+  function renderHalf(title, rows) {
+    const half = document.createElement("div");
+    half.className = "half";
+    half.innerHTML = `<h2>${title}</h2>`;
+    const grid = document.createElement("div");
+    grid.className = "grid";
+    rows.forEach((row, r) => row.forEach(([label, sends, kind]) => {
+      const k = document.createElement("div");
+      k.className = `key ${kind}${r === 3 ? " thumb" : ""}`;
+      k.innerHTML = `<span class="l">${label}</span>` + (sends && sends !== label ? `<span class="s">${sends}</span>` : "");
+      grid.appendChild(k);
+    }));
+    half.appendChild(grid);
+    return half;
+  }
+
+  const board = document.getElementById("board");
+  board.appendChild(renderHalf("左手 = Excel 操作", LEFT));
+  board.appendChild(renderHalf("右手 = テンキー", RIGHT));
+
+  const list = document.getElementById("list");
+  [...LEFT, ...RIGHT].flat().filter(k => k[3]).forEach(([label, sends, , desc]) => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `<td>${label}</td><td><code>${sends}</code></td><td>${desc}</td>`;
+    list.appendChild(tr);
+  });
+</script>
+</body>
+</html>
