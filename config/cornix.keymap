@@ -2,7 +2,8 @@
  * Cornix keymap — Vial (keymap-20260706-203100.vil) からの移植
  * マスター: AutoFor/cornix-oyayubi docs/keymap/README.md
  *
- * レイヤー: 0=Base 1=NICOLA 2=Num/Nav 3=Symbol 4=Fn 5=Plain
+ * レイヤー: 0=Base 1=NICOLA 2=Num/Nav 3=Symbol 4=Fn 5=Plain 6=Excel
+ *   7〜8 は ZMK Studio で追加できる空き枠 (status = "reserved")
  *   (NICOLAを低番号に置き、NICOLA中でもL1/L2等のレイヤーキーが上に重なって
  *    Baseと同じように機能する。番号は下の L_* define で管理)
  * Vialタップダンス対応:
@@ -54,6 +55,7 @@
 #define L_SYM    3
 #define L_FN     4
 #define L_PLAIN  5
+#define L_EXCEL  6
 
 &nc {
     timeout-ms = <NICOLA_TIMEOUT_MS>;
@@ -124,6 +126,34 @@
             #binding-cells = <0>;
             bindings = <&kp T &kp E>;
         };
+
+        // Excel: リボンのキーヒント (Alt → 文字) を順に送る。日本語版Excelも同じ文字
+        // 値のみ貼り付け: Alt H V V
+        xl_paste_values: xl_paste_values {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings = <&kp LALT &kp H &kp V &kp V>;
+        };
+
+        // 列の幅の自動調整: Alt H O I
+        xl_autofit_col: xl_autofit_col {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings = <&kp LALT &kp H &kp O &kp I>;
+        };
+
+        // ウィンドウ枠の固定 (トグル): Alt W F F
+        xl_freeze: xl_freeze {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <30>;
+            tap-ms = <30>;
+            bindings = <&kp LALT &kp W &kp F &kp F>;
+        };
     };
 
     combos {
@@ -146,12 +176,13 @@
             // Tab    Q    W    E    R    T              Y    U    I    O    P    BSpc
             // 全角   A    S    D    F    G              H    J    K    L    ;    Enter
             // Sft*   Z    X    C    V    B  Mute  MClk  N    M    ,    .    /    Del
-            // Esc/Win RAlt LAlt Ctl* Spc  L1*   L2* 変換  親(レイヤー切替のみ)  --  --  PrtSc
+            // Esc/Win Win LAlt Ctl* Spc  L1*   Excel* 変換  親(レイヤー切替のみ)  L2*  --  PrtSc
+            // (Excel*: タップ=Excelレイヤーに固定 / 押している間だけExcel。L2は右手4番目へ移動)
             bindings = <
 &kp TAB          &kp Q     &kp W     &kp E            &kp R           &kp T                              &kp Y      &kp U     &kp I      &kp O      &kp P      &kp BSPC
 &kp NICOLA_ZENKAKU_KEY &kp A &kp S    &kp D            &kp F           &kp G                              &kp H      &kp J     &kp K      &kp L      &kp SEMI   &kp ENTER
 &osf LSHFT LSHFT &kp Z     &kp X     &kp C            &kp V           &kp B      &kp C_MUTE  &mkp MCLK   &kp N      &kp M     &kp COMMA  &kp DOT    &kp FSLH   &kp DEL
-&td_esc_win      &kp RALT  &kp LALT  &oct LCTRL LCTRL &kp SPACE       &tt_num L_NUM L_NUM                &msl L_SYM L_SYM &kp INT4 &to L_NICOLA &none &none &kp PSCRN
+&td_esc_win      &kp LGUI  &kp LALT  &oct LCTRL LCTRL &kp SPACE       &tt_num L_NUM L_NUM                &tt_num L_EXCEL L_EXCEL &kp INT4 &to L_NICOLA &msl L_SYM L_SYM &none &kp PSCRN
             >;
             sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN &scroll_enc>;
         };
@@ -229,6 +260,32 @@
 &kp LCTRL        &none     &kp LALT  &kp LGUI    &kp SPACE   &to L_BASE                         &none      &none     &none      &kp CAPS     &none      &none
             >;
             sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN &scroll_enc>;
+        };
+
+        excel_layer {
+            display-name = "Excel";
+            // 左手=Excel操作 / 右手=テンキー。早見表: docs/guides/excel-layer.md
+            // 記号はJIS配列基準 (=はShift+-、+はShift+;)。数字はNumLockに左右されない通常キー
+            // Esc    F2編集  F4($) ↑     前シート 次シート          ÷    7    8    9    −    BSpc
+            // C+Ent  A+Ent   ←     ↓     →      ▼リスト           ×    4    5    6    +    Enter
+            // Sft*   日付    列選択 行選択 下へコピー Σ  Mute MClk  =    1    2    3    .    Tab
+            // Esc/Win 書式   LAlt  LCtrl 挿入   削除              Base 0    値貼付 列幅 枠固定 フィルタ
+            bindings = <
+&kp ESC          &kp F2       &kp F4         &kp UP         &kp LC(PG_UP)  &kp LC(PG_DN)                          &kp KP_DIVIDE   &kp N7     &kp N8          &kp N9          &kp KP_MINUS  &kp BSPC
+&kp LC(ENTER)    &kp LA(ENTER) &kp LEFT      &kp DOWN       &kp RIGHT      &kp LA(DOWN)                           &kp KP_MULTIPLY &kp N4     &kp N5          &kp N6          &kp KP_PLUS   &kp ENTER
+&osf LSHFT LSHFT &kp LC(SEMI) &kp LC(SPACE)  &kp LS(SPACE)  &kp LC(D)      &kp LA(LS(MINUS)) &kp C_MUTE &mkp MCLK  &kp LS(MINUS)   &kp N1     &kp N2          &kp N3          &kp DOT       &kp TAB
+&td_esc_win      &kp LC(N1)   &kp LALT       &kp LCTRL      &kp LC(LS(SEMI)) &kp LC(MINUS)                        &to L_BASE      &kp N0     &xl_paste_values &xl_autofit_col &xl_freeze   &kp LC(LS(L))
+            >;
+            sensor-bindings = <&inc_dec_kp C_VOL_UP C_VOL_DN &scroll_enc>;
+        };
+
+        // ZMK Studio の「レイヤー追加」で使える空き枠
+        extra1 {
+            status = "reserved";
+        };
+
+        extra2 {
+            status = "reserved";
         };
     };
 };
