@@ -269,7 +269,7 @@
             // 記号はJIS配列基準 (=はShift+-、+はShift+;)。数字はNumLockに左右されない通常キー
             // (Escは左下Esc/Winのタップ、ドロップダウン(Alt+↓)はAlt押しながら↓で出せる)
             // 値貼付 F2編集  F4($) ↑     前シート 次シート          ÷    7    8    9    −    BSpc
-            // C+Ent  A+Ent   ←     ↓     →      列幅              ×    4    5    6    +    Enter
+            // (空き)  A+Ent   ←     ↓     →      列幅              ×    4    5    6    +    Enter
             // Sft*   日付    枠固定 フィルタ 下へコピー Σ Mute MClk  =    1    2    3    .    Tab
             // Esc/Win 書式   LAlt  LCtrl 挿入   削除              Base* 0   (    )    ,    :
             // Base*: タップ=Baseに戻る / 押している間=普通の文字入力(ExcelABC)。離すとExcelに戻る
@@ -277,7 +277,7 @@
             // =VLO まで打って Tab で関数名を補完できる
             bindings = <
 &xl_paste_values &kp F2       &kp F4         &kp UP         &kp LC(PG_UP)  &kp LC(PG_DN)                          &kp KP_DIVIDE   &kp N7     &kp N8          &kp N9          &kp KP_MINUS  &kp BSPC
-&kp LC(ENTER)    &kp LA(ENTER) &kp LEFT      &kp DOWN       &kp RIGHT      &xl_autofit_col                        &kp KP_MULTIPLY &kp N4     &kp N5          &kp N6          &kp KP_PLUS   &kp ENTER
+&none            &kp LA(ENTER) &kp LEFT      &kp DOWN       &kp RIGHT      &xl_autofit_col                        &kp KP_MULTIPLY &kp N4     &kp N5          &kp N6          &kp KP_PLUS   &kp ENTER
 &osf LSHFT LSHFT &kp LC(SEMI) &xl_freeze     &kp LC(LS(L))  &kp LC(D)      &kp LA(LS(MINUS)) &kp C_MUTE &mkp MCLK  &kp LS(MINUS)   &kp N1     &kp N2          &kp N3          &kp DOT       &kp TAB
 &td_esc_win      &kp LC(N1)   &kp LALT       &kp LCTRL      &kp LC(LS(SEMI)) &kp LC(MINUS)                        &tt_num L_XL_ABC L_BASE &kp N0  &kp LS(N8)      &kp LS(N9)      &kp COMMA     &kp SQT
             >;

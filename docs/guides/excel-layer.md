@@ -20,7 +20,7 @@ Excel 専用のショートカット（Fキー・Ctrl/Alt 組み合わせ・リ�
 ```
 左手 = Excel 操作                                   右手 = テンキー
 値貼付  F2編集  F4($)  ↑      前シート  次シート      ÷     7    8     9     −     BSpc
-C+Ent   A+Ent   ←      ↓      →         列幅         ×     4    5     6     +     Enter
+(空き)  A+Ent   ←      ↓      →         列幅         ×     4    5     6     +     Enter
 Shift*  日付    枠固定 フィルタ 下へコピー Σ合計       =     1    2     3     .     Tab
 Esc/Win 書式    Alt    Ctrl   挿入      削除          Base* 0    (     )     ,     :
 ```
@@ -44,7 +44,6 @@ Esc/Win 書式    Alt    Ctrl   挿入      削除          Base* 0    (     )  
 | F2編集 | F2 | セルを編集モードにする |
 | F4($) | F4 | 数式の参照を絶対/相対に切り替え（編集中以外は直前の操作の繰り返し） |
 | 前シート / 次シート | Ctrl+PgUp / Ctrl+PgDn | シートの切り替え |
-| C+Ent | Ctrl+Enter | 選択範囲すべてに同じ値を入力 |
 | A+Ent | Alt+Enter | セル内で改行 |
 | 列幅 | Alt → H → O → I | 列の幅の自動調整（マクロ） |
 | 日付 | Ctrl+; | 今日の日付を入力 |
