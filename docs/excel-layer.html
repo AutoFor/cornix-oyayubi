@@ -113,10 +113,29 @@
   .catalog-bar .count { font-size: .9rem; color: var(--muted); }
   .cat { margin: 18px 0 0; }
   .cat h3 { font-size: 1rem; margin: 0 0 6px; }
-  .cat td:first-child { width: 34px; text-align: center; }
-  .cat td:nth-child(2) { width: 34%; }
-  .cat tr.picked td { background: var(--edit); }
-  .cat label { display: block; cursor: pointer; }
+  .catalog-bar select {
+    padding: 7px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--text); font: inherit;
+  }
+  .cat td:nth-child(1) { width: 30%; }
+  .cat td:nth-child(3) { width: 104px; white-space: nowrap; }
+  .how { font-size: .75rem; padding: 2px 7px; border-radius: 999px; border: 1px solid; white-space: nowrap; }
+  .how.one { background: var(--move); border-color: var(--move-line); }
+  .how.combo { background: var(--sheet); border-color: var(--sheet-line); }
+  .cat td:nth-child(4) { width: 196px; white-space: nowrap; }
+  .cat tr.want td { background: var(--move); }
+  .cat tr.no td { background: var(--mod); color: var(--muted); }
+  .choice { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .choice button {
+    border: 0; padding: 5px 10px; font: inherit; font-size: .82rem; cursor: pointer;
+    background: var(--panel); color: var(--text);
+  }
+  .choice button + button { border-left: 1px solid var(--line); }
+  .choice button[aria-pressed="true"].want { background: #2e8b57; color: #fff; }
+  .choice button[aria-pressed="true"].no { background: #6b7280; color: #fff; }
+  @media (max-width: 560px) {
+    .cat td:nth-child(4) { width: auto; white-space: normal; }
+    .choice button { padding: 5px 7px; }
+  }
   kbd {
     display: inline-block; font-family: Consolas, "Cascadia Mono", monospace; font-size: .82em;
     padding: 1px 5px; margin: 1px 2px 1px 0; border: 1px solid var(--key-line); border-bottom-width: 2px;
@@ -191,17 +210,29 @@
   <section id="catalog">
     <h2>Excel ショートカット候補一覧</h2>
     <p class="note">
-      Excel でよく使うショートカットの候補です。使いたいものにチェックを入れて「選んだものをコピー」を押し、
-      そのまま Claude に貼り付けてください。キーボードに割り当てます。
-      チェックはこのブラウザに保存されます。<br>
+      Excel でよく使うショートカットの候補です。「希望」列で <b>割り当てたい</b> / <b>不要</b> を選び、
+      「希望をコピー」を押してそのまま Claude に貼り付けてください。キーボードの割り当てに反映します。
+      もう一度押すと未選択に戻ります。選んだ内容はこのブラウザに保存されます。<br>
+      「今の割当」列は、今の Excel レイヤーでの出し方です。
+      <span class="how one">1キー</span> = 1回押すだけでそのショートカットになるキーがある /
+      <span class="how one">1キー(マクロ)</span> = Alt から始まる順押しを1キーで自動入力 /
+      <span class="how combo">同時押し</span> = 専用キーはないが、レイヤー上の Ctrl・Shift・Alt を押しながら別のキーを押せば出せる /
+      空欄 = 今は出せない。外したいものは「不要」を選んでください。<br>
       <kbd>Alt</kbd><span class="seq">→</span><kbd>H</kbd> のような矢印つきは「順に押す」（リボンのキーヒント）で、1キーのマクロにできます。
       キーヒントの文字は Excel のバージョンで違うことがあるので、<kbd>Alt</kbd> を押したときに出る文字で確認してください。
-      記号は Windows の JIS 配列での押し方です。<span class="tag">割当済</span> は今の Excel レイヤーに入っているものです。
+      記号は Windows の JIS 配列での押し方です。
     </p>
     <div class="catalog-bar">
       <input type="search" id="q" placeholder="絞り込み（例: 貼り付け、Alt H、列）">
-      <span class="count" id="count">0 件選択</span>
-      <button type="button" class="primary" id="copy">選んだものをコピー</button>
+      <select id="show" aria-label="表示">
+        <option value="all">すべて表示</option>
+        <option value="none">未選択のみ</option>
+        <option value="want">割り当てたいのみ</option>
+        <option value="no">不要のみ</option>
+        <option value="assigned">今割り当てがあるもののみ</option>
+      </select>
+      <span class="count" id="count"></span>
+      <button type="button" class="primary" id="copy">希望をコピー</button>
       <button type="button" id="clear">選択をクリア</button>
     </div>
     <div id="cats"></div>
@@ -403,18 +434,51 @@
     ]],
   ];
 
-  // 今のExcelレイヤーに入っているもの (割当済の目印)
-  const ASSIGNED = new Set([...LEFT, ...RIGHT].flat().map(k => k[1]));
-  ASSIGNED.add("Alt+Shift+-"); ASSIGNED.add("Ctrl+Shift+;");
+  // ---- 今のExcelレイヤーでどう出せるか ----
+  // 1キー: そのショートカット全体を1キーで送る (Ctrl+Enter キー等) / マクロ: Altキーヒントを1キーで送る
+  // 同時押し: レイヤー上の修飾キー(Ctrl/Shift/Alt)を押しながら、レイヤー上の別のキーを押せば出せる
+  const ALIAS = { "Alt+=": "Alt+Shift+-", "Ctrl++": "Ctrl+Shift+;" };  // 早見表の表記 → 一覧の表記 (JIS)
+  // Esc は左下 Esc/Win のタップで出る
+  const ONE_KEY = new Set(["Esc"]), MACRO = new Set(), PLAIN = new Set(["Esc"]), MODS = new Set();
+  [...LEFT, ...RIGHT].flat().forEach(([label, sends, kind]) => {
+    if (kind === "mod") { if (["Ctrl", "Shift", "Alt"].includes(label)) MODS.add(label); return; }
+    if (kind === "layer") return;
+    const s = ALIAS[sends] || sends || label;
+    if (kind === "macro") MACRO.add(s);
+    else if (s.includes("+") && s.length > 1) ONE_KEY.add(s);
+    else { PLAIN.add(s); ONE_KEY.add(s); }
+  });
+  const ARROWS = ["↑", "↓", "←", "→"];
 
-  const STORE_KEY = "cornix-excel-picks";
-  function loadPicks() {
-    try { return new Set(JSON.parse(localStorage.getItem(STORE_KEY) || "[]")); } catch (e) { return new Set(); }
+  function howNow(keys) {
+    // " / " で並んだ候補のうち、一番ラクな出し方を返す
+    const rank = { "1キー": 3, "1キー(マクロ)": 3, "同時押し": 1, "": 0 };
+    let best = "";
+    keys.split(" / ").forEach(k => {
+      let r = "";
+      if (MACRO.has(k)) r = "1キー(マクロ)";
+      else if (ONE_KEY.has(k)) r = "1キー";
+      else if (k.includes("+")) {
+        const parts = k.split("+");
+        const main = parts.pop() || "+";
+        const modsOk = parts.every(m => MODS.has(m));
+        const mainOk = main === "矢印" ? ARROWS.every(a => PLAIN.has(a)) : PLAIN.has(main);
+        if (modsOk && mainOk) r = "同時押し";
+      }
+      if (rank[r] > rank[best]) best = r;
+    });
+    return best;
   }
-  function savePicks() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify([...picks])); } catch (e) { /* 保存できなくても動作は続ける */ }
+
+  // 希望の状態: "want" = 割り当てたい / "no" = 不要 / なし = 未選択
+  const STORE_KEY = "cornix-excel-choices";
+  function loadChoices() {
+    try { return new Map(Object.entries(JSON.parse(localStorage.getItem(STORE_KEY) || "{}"))); } catch (e) { return new Map(); }
   }
-  const picks = loadPicks();
+  function saveChoices() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(Object.fromEntries(choices))); } catch (e) { /* 保存できなくても動作は続ける */ }
+  }
+  const choices = loadChoices();
 
   function renderKeys(keys) {
     // "Alt H V V" は順押し、"Ctrl+Shift+L" は同時押し、" / " は別候補
@@ -425,73 +489,100 @@
     }).join(' <span class="seq">/</span> ');
   }
 
+  function paintRow(tr) {
+    const state = choices.get(tr.dataset.id) || "";
+    tr.classList.toggle("want", state === "want");
+    tr.classList.toggle("no", state === "no");
+    tr.querySelectorAll(".choice button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === state)));
+  }
+
   const cats = document.getElementById("cats");
   CATALOG.forEach(([cat, items]) => {
     const div = document.createElement("div");
     div.className = "cat";
-    div.innerHTML = `<h3>${cat}</h3><div class="table-wrap"><table><thead><tr><th></th><th>キー</th><th>内容</th></tr></thead><tbody></tbody></table></div>`;
+    div.innerHTML = `<h3>${cat}</h3><div class="table-wrap"><table><thead><tr><th>キー</th><th>内容</th><th>今の割当</th><th>希望</th></tr></thead><tbody></tbody></table></div>`;
     const tbody = div.querySelector("tbody");
     items.forEach(([keys, desc]) => {
       const id = `${keys}｜${desc}`;
+      const how = howNow(keys);
       const tr = document.createElement("tr");
       tr.dataset.id = id;
-      tr.dataset.text = `${cat} ${keys} ${desc}`.toLowerCase();
-      const assigned = keys.split(" / ").some(k => ASSIGNED.has(k));
-      tr.innerHTML = `<td><input type="checkbox" aria-label="${desc}"></td>` +
-        `<td><label>${renderKeys(keys)}</label></td>` +
-        `<td><label>${desc}${assigned ? '<span class="tag">割当済</span>' : ""}</label></td>`;
-      const cb = tr.querySelector("input");
-      cb.checked = picks.has(id);
-      tr.classList.toggle("picked", cb.checked);
-      const toggle = () => {
-        cb.checked ? picks.add(id) : picks.delete(id);
-        tr.classList.toggle("picked", cb.checked);
-        savePicks(); updateCount();
-      };
-      cb.addEventListener("change", toggle);
-      tr.querySelectorAll("label").forEach(l => l.addEventListener("click", () => { cb.checked = !cb.checked; toggle(); }));
+      tr.dataset.cat = cat;
+      tr.dataset.assigned = how;
+      tr.dataset.text = `${cat} ${keys} ${desc} ${how}`.toLowerCase();
+      const howCell = how ? `<span class="how ${how === "同時押し" ? "combo" : "one"}">${how}</span>` : "";
+      tr.innerHTML = `<td>${renderKeys(keys)}</td><td>${desc}</td><td>${howCell}</td>` +
+        `<td><span class="choice" role="group" aria-label="${desc} の希望">` +
+        `<button type="button" class="want" data-v="want">割り当てたい</button>` +
+        `<button type="button" class="no" data-v="no">不要</button></span></td>`;
+      tr.querySelectorAll(".choice button").forEach(b => b.addEventListener("click", () => {
+        // 同じボタンをもう一度押すと未選択に戻す
+        choices.get(id) === b.dataset.v ? choices.delete(id) : choices.set(id, b.dataset.v);
+        saveChoices(); paintRow(tr); updateCount(); applyFilter();
+      }));
+      paintRow(tr);
       tbody.appendChild(tr);
     });
     cats.appendChild(div);
   });
 
+  const rows = () => [...document.querySelectorAll(".cat tbody tr")];
   const countEl = document.getElementById("count");
-  function updateCount() { countEl.textContent = `${picks.size} 件選択`; }
+  function updateCount() {
+    const v = [...choices.values()];
+    countEl.textContent = `割り当てたい ${v.filter(x => x === "want").length} / 不要 ${v.filter(x => x === "no").length}`;
+  }
   updateCount();
 
-  document.getElementById("q").addEventListener("input", e => {
-    const q = e.target.value.trim().toLowerCase();
+  const qEl = document.getElementById("q");
+  const showEl = document.getElementById("show");
+  function applyFilter() {
+    const q = qEl.value.trim().toLowerCase();
+    const show = showEl.value;
     document.querySelectorAll(".cat").forEach(div => {
       let shown = 0;
       div.querySelectorAll("tbody tr").forEach(tr => {
-        const hit = !q || tr.dataset.text.includes(q);
+        const state = choices.get(tr.dataset.id) || "none";
+        const okShow = show === "all" || (show === "assigned" ? tr.dataset.assigned : state === show);
+        const hit = (!q || tr.dataset.text.includes(q)) && okShow;
         tr.hidden = !hit; if (hit) shown++;
       });
       div.hidden = shown === 0;
     });
-  });
+  }
+  qEl.addEventListener("input", applyFilter);
+  showEl.addEventListener("change", applyFilter);
+
+  function buildText() {
+    const section = (title, state) => {
+      const lines = [];
+      let lastCat = "";
+      rows().filter(tr => choices.get(tr.dataset.id) === state).forEach(tr => {
+        if (tr.dataset.cat !== lastCat) { lines.push(`【${tr.dataset.cat}】`); lastCat = tr.dataset.cat; }
+        const [keys, desc] = tr.dataset.id.split("｜");
+        lines.push(`- ${desc}（${keys}）${tr.dataset.assigned ? ` ※今: ${tr.dataset.assigned}` : ""}`);
+      });
+      return lines.length ? [`■ ${title}`, ...lines] : [];
+    };
+    const body = [...section("割り当てしてほしい", "want"), ...section("割り当て不要", "no")];
+    return body.length ? ["Excel レイヤーの割り当て希望:", ...body].join("\n") : "";
+  }
 
   document.getElementById("copy").addEventListener("click", async e => {
-    const lines = [];
-    document.querySelectorAll(".cat").forEach(div => {
-      const cat = div.querySelector("h3").textContent;
-      const chosen = [...div.querySelectorAll("tbody tr")].filter(tr => picks.has(tr.dataset.id));
-      if (!chosen.length) return;
-      lines.push(`【${cat}】`);
-      chosen.forEach(tr => { const [keys, desc] = tr.dataset.id.split("｜"); lines.push(`- ${desc}（${keys}）`); });
-    });
-    const text = lines.length ? `Excel レイヤーに入れたいショートカット:\n${lines.join("\n")}` : "";
     const btn = e.currentTarget;
-    if (!text) { btn.textContent = "まだ選んでいません"; setTimeout(() => btn.textContent = "選んだものをコピー", 1500); return; }
+    const reset = () => setTimeout(() => btn.textContent = "希望をコピー", 1500);
+    const text = buildText();
+    if (!text) { btn.textContent = "まだ選んでいません"; reset(); return; }
     try { await navigator.clipboard.writeText(text); btn.textContent = "コピーしました"; }
     catch (err) { window.prompt("コピーしてください", text); }
-    setTimeout(() => btn.textContent = "選んだものをコピー", 1500);
+    reset();
   });
 
   document.getElementById("clear").addEventListener("click", () => {
-    picks.clear(); savePicks();
-    document.querySelectorAll(".cat input[type=checkbox]").forEach(cb => { cb.checked = false; cb.closest("tr").classList.remove("picked"); });
-    updateCount();
+    if (choices.size && !window.confirm("選んだ希望をすべてクリアしますか？")) return;
+    choices.clear(); saveChoices();
+    rows().forEach(paintRow);
+    updateCount(); applyFilter();
   });
 </script>
 </body>
